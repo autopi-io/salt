@@ -391,10 +391,15 @@ class PublishClient(salt.transport.base.PublishClient):
         return payload
 
     async def recv(self, timeout=None):
+        recv_func = (
+            self._socket.recv_multipart
+            if self.opts.get("zmq_filtering", False)
+            else self._socket.recv
+        )
         if timeout == 0:
             events = self.poller.poll(timeout=timeout)
             if events:
-                return await self._socket.recv()
+                return await recv_func()
         elif timeout:
             # Use poll + recv instead of asyncio.wait_for(recv(), timeout).
             # Python 3.12 rewrote wait_for to use asyncio.timeout() which
@@ -405,10 +410,10 @@ class PublishClient(salt.transport.base.PublishClient):
             # is always safe.
             events = await self._socket.poll(timeout=int(timeout * 1000))
             if events:
-                return await self._socket.recv()
+                return await recv_func()
             log.trace("PublishClient recieve timedout: %s", timeout)
         else:
-            return await self._socket.recv()
+            return await recv_func()
 
     async def send(self, msg):
         return
