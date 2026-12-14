@@ -362,6 +362,8 @@ VALID_OPTS = immutabletypes.freeze(
         "whitelist_state_modules": list,
         # A list of additional directories to search for salt modules in
         "module_dirs": list,
+        # A list of additional directories to search for salt engines in
+        "engines_dirs": list,
         # A list of additional directories to search for salt returners in
         "returner_dirs": list,
         # A list of additional directories to search for salt states in
@@ -1338,6 +1340,7 @@ DEFAULT_MINION_OPTS = immutabletypes.freeze(
         "whitelist_modules": [],
         "whitelist_state_modules": [],
         "module_dirs": [],
+        "engines_dirs": [],
         "returner_dirs": [],
         "grains_dirs": [],
         "states_dirs": [],

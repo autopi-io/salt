@@ -587,7 +587,7 @@ if logging.getLoggerClass() is not SaltLoggingClass:
     if not logging.root.handlers:
         # No configuration to the logging system has been done so far.
         # Set the root logger at the lowest level possible
-        logging.root.setLevel(GARBAGE)
+        logging.root.setLevel(logging.NOTSET)
 
         # Add a permanent null handler so that we never get messages like:
         #   No handlers could be found for logger 'foo'
@@ -683,6 +683,8 @@ def setup_console_handler(log_level=None, log_format=None, date_format=None):
     formatter = logging.Formatter(log_format, datefmt=date_format)
 
     handler.setFormatter(formatter)
+    if logging.root.level == logging.NOTSET or log_level < logging.root.level:
+        logging.root.setLevel(log_level)
     logging.root.addHandler(handler)
 
     setup_console_handler.__handler__ = handler
@@ -894,6 +896,8 @@ def setup_logfile_handler(
     formatter = logging.Formatter(log_format, datefmt=date_format)
 
     handler.setFormatter(formatter)
+    if logging.root.level == logging.NOTSET or log_level < logging.root.level:
+        logging.root.setLevel(log_level)
     logging.root.addHandler(handler)
 
     setup_logfile_handler.__handler__ = handler
