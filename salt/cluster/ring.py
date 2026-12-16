@@ -37,6 +37,8 @@ a read-path (non-mutating) lock section; ``add_node`` / ``remove_node`` /
 ``rebuild`` hold the lock for the full mutation.
 """
 
+from __future__ import annotations
+
 import bisect
 import logging
 import threading
