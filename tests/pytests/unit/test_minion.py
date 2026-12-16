@@ -36,6 +36,10 @@ from tests.support.mock import MagicMock, patch
 log = logging.getLogger(__name__)
 
 
+def test_minion_event_handler_is_coroutine_function():
+    assert asyncio.iscoroutinefunction(salt.minion.Minion.handle_event)
+
+
 @pytest.fixture
 def connect_master_mock():
     class ConnectMasterMock:
