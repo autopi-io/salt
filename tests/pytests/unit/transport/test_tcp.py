@@ -1434,6 +1434,7 @@ def test_pub_server_discard_on_close_prunes_subscribers(master_opts, io_loop):
     a = DummyClient()
     b = DummyClient()
     server.clients = {a, b}
+    _, drain_task = server._get_or_create_drainer(a)
 
     # Simulate the underlying IOStream's on-close firing the callback we
     # registered from handle_stream via ``stream.set_close_callback``.
@@ -1442,10 +1443,32 @@ def test_pub_server_discard_on_close_prunes_subscribers(master_opts, io_loop):
     assert a not in server.clients
     assert b in server.clients
     assert removed_from_presence == [a]
+    assert drain_task.done()
+    assert drain_task.cancelled()
 
     # Second call is a no-op (idempotent on a stale registration).
     server._discard_on_close(a)()
     assert b in server.clients
+
+
+def test_pub_server_discard_slow_client_drains_write_task(master_opts, io_loop):
+    server = salt.transport.tcp.PubServer(master_opts, io_loop=io_loop)
+
+    class DummyClient:
+        address = ("127.0.0.1", 1234)
+
+        def close(self):
+            pass
+
+    client = DummyClient()
+    server.clients.add(client)
+    _, drain_task = server._get_or_create_drainer(client)
+
+    server._discard_slow_client(client, reason="test")
+
+    assert client not in server.clients
+    assert drain_task.done()
+    assert drain_task.cancelled()
 
 
 # ---------------------------------------------------------------------------

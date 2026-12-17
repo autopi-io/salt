@@ -1590,6 +1590,7 @@ class PubServer(tornado.tcpserver.TCPServer):
                 _, task = entry
                 if not task.done():
                     task.cancel()
+                    _drain_cancelled_tasks(self.io_loop, [task])
 
         return _cb
 
@@ -1619,7 +1620,9 @@ class PubServer(tornado.tcpserver.TCPServer):
         entry = self._writers.pop(client, None)
         if entry is not None:
             _, task = entry
-            task.cancel()
+            if not task.done():
+                task.cancel()
+                _drain_cancelled_tasks(self.io_loop, [task])
         try:
             client.close()
         except Exception:  # pylint: disable=broad-except
