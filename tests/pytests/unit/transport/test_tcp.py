@@ -1392,6 +1392,19 @@ def test_pub_server_close_clears_clients(master_opts, io_loop):
     assert server._closing is True
 
 
+def test_pub_server_close_drains_write_tasks(master_opts, io_loop):
+    server = salt.transport.tcp.PubServer(master_opts, io_loop=io_loop)
+    client = object()
+    _, task = server._get_or_create_drainer(client)
+
+    assert not task.done()
+
+    server.close()
+
+    assert task.done()
+    assert task.cancelled()
+
+
 def test_pub_server_discard_on_close_prunes_subscribers(master_opts, io_loop):
     """
     A subscriber whose stream closes must be pruned from

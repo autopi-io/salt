@@ -1441,12 +1441,16 @@ class PubServer(tornado.tcpserver.TCPServer):
         if self._closing:
             return
         self._closing = True
+        pending = []
         for _, task in self._writers.values():
-            task.cancel()
+            if not task.done():
+                task.cancel()
+                pending.append(task)
         self._writers.clear()
         for client in list(self.clients):
             client.close()
         self.clients.clear()
+        _drain_cancelled_tasks(self.io_loop, pending)
 
     # pylint: disable=W1701
     def __del__(self):
